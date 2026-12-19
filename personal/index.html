@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <!-- الدرس 9: التجاوب مع الجوال -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>صفحتي الأولى</title>
+
+  <style>
+    /* الدرس 4 و 5: الألوان والأحجام */
+    body {
+      background-color: skyblue;
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    h1 {
+      color: green;
+    }
+    h2 {
+      color: red;
+    }
+    p {
+      font-size: 20px;
+      line-height: 1.8;
+    }
+    img {
+      width: 300px;
+      border-radius: 15px;
+    }
+    ul, ol {
+      font-size: 18px;
+    }
+
+    /* الدرس 8: شريط التنقل */
+    nav {
+      background-color: white;
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+    nav a {
+      margin-left: 15px;
+      color: green;
+      text-decoration: none;
+    }
+    nav a:hover {
+      color: red;
+    }
+
+    /* الدرس 6 و 7: البطاقات و Flexbox */
+    .cards {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    .card {
+      background-color: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      flex: 1;
+      min-width: 200px;
+    }
+
+    /* الدرس 10: الأزرار */
+    .btn {
+      background-color: green;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      font-size: 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn:hover {
+      background-color: red;
+    }
+
+    /* الدرس 11: النموذج */
+    .contact {
+      margin-top: 20px;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid gray;
+      border-radius: 8px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    /* الدرس 8: التذييل */
+    footer {
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    /* الدرس 9: شاشة الجوال */
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      img {
+        width: 100%;
+      }
+      .cards {
+        display: block;
+      }
+      .card {
+        margin-bottom: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- الدرس 8: شريط التنقل -->
+  <nav>
+    <a href="#">الرئيسية</a>
+    <a href="#">عني</a>
+    <a href="#">تواصل</a>
+  </nav>
+
+  <!-- الدرس 1: العنوان والفقرات -->
+  <h1>لولو</h1>
+  <p>انا احب تعلم البرمجه من البيت.</p>
+  <p>هواياتي هي تعلم البرمجه و لعب كرة القدم و السباحه.</p>
+  <p>اريد تعلم البرمجه لانها هوايتي المفضله.</p>
+
+  <!-- الدرس 2: الرابط والصورة -->
+  <p><a href="https://www.youtube.com">افتح يوتيوب</a></p>
+  <p><img src="https://picsum.photos/300/200" alt="صورة تجريبية"></p>
+
+  <!-- الدرس 3: القوائم -->
+  <h2>هواياتي</h2>
+  <ul>
+    <li>البرمجة</li>
+    <li>كرة القدم</li>
+    <li>السباحة</li>
+  </ul>
+
+  <h2>خطواتي لتعلم البرمجة</h2>
+  <ol>
+    <li>أتعلم HTML</li>
+    <li>أتعلم CSS</li>
+    <li>أتعلم JavaScript</li>
+  </ol>
+
+  <!-- الدرس 6 و 7: البطاقات -->
+  <div class="cards">
+    <div class="card">
+      <h2>هواياتي</h2>
+      <p>البرمجة وكرة القدم والسباحة.</p>
+    </div>
+    <div class="card">
+      <h2>أهدافي</h2>
+      <p>أتعلم البرمجة وأشتغل من البيت.</p>
+    </div>
+    <div class="card">
+      <h2>عن البرمجة</h2>
+      <p>أتعلم HTML وCSS وبعدها JavaScript.</p>
+    </div>
+  </div>
+
+  <!-- الدرس 10: الزر -->
+  <p><button class="btn">شاهد أعمالي</button></p>
+
+  <!-- الدرس 11: نموذج التواصل -->
+  <div class="card contact">
+    <h2>تواصل معي</h2>
+    <form>
+      <label>الاسم</label>
+      <input type="text" placeholder="اكتب اسمك">
+      <label>الرسالة</label>
+      <textarea rows="4" placeholder="اكتب رسالتك"></textarea>
+      <p><button class="btn" type="button">إرسال</button></p>
+    </form>
+  </div>
+
+  <!-- الدرس 8: التذييل -->
+  <footer>
+    <p>صفحة لولو - 2026</p>
+  </footer>
+</body>
+</html>
