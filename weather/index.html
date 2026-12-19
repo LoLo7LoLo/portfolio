@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تطبيق الطقس</title>
+  <style>
+    /* الدرس 26: الأساس */
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #dbeeff;
+      margin: 0;
+      padding: 20px;
+      transition: background-color 0.5s;
+    }
+    .app {
+      max-width: 450px;
+      margin: 0 auto;
+      background-color: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      text-align: center;
+    }
+    h1 {
+      color: #1a73e8;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+    input {
+      flex: 1;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid gray;
+      border-radius: 8px;
+    }
+    button {
+      background-color: #1a73e8;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #status {
+      color: red;
+      min-height: 24px;
+    }
+    #place-name {
+      font-size: 24px;
+      font-weight: bold;
+      margin: 10px 0 0;
+    }
+    .temp {
+      font-size: 56px;
+      font-weight: bold;
+      color: #1a73e8;
+      margin: 5px 0;
+    }
+    .credit {
+      font-size: 12px;
+      margin-top: 20px;
+    }
+
+    /* الدرس 27: وصف الطقس */
+    #description {
+      font-size: 22px;
+      margin: 0;
+    }
+
+    /* الدرس 28: التفاصيل */
+    .details {
+      display: none;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .box {
+      flex: 1;
+      background-color: #f0f6ff;
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .box span {
+      display: block;
+      font-size: 14px;
+      color: gray;
+    }
+    .box b {
+      font-size: 18px;
+    }
+
+    /* الدرس 29: التوقعات */
+    .forecast {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .day {
+      flex: 1;
+      min-width: 60px;
+      background-color: #f0f6ff;
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .day p {
+      margin: 4px 0;
+    }
+    .hi {
+      font-weight: bold;
+      color: #d93025;
+    }
+    .lo {
+      color: #1a73e8;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>تطبيق الطقس</h1>
+    <div class="row">
+      <input type="text" id="city-input" placeholder="اكتب اسم المدينة">
+      <button onclick="getWeather()">بحث</button>
+    </div>
+    <p id="status"></p>
+    <p id="place-name"></p>
+    <p class="temp" id="temp"></p>
+    <p id="description"></p>
+
+    <!-- الدرس 28: التفاصيل -->
+    <div class="details" id="details">
+      <div class="box"><span>الإحساس</span><b id="feels"></b></div>
+      <div class="box"><span>الرطوبة</span><b id="humidity"></b></div>
+      <div class="box"><span>الرياح</span><b id="wind"></b></div>
+    </div>
+
+    <!-- الدرس 29: التوقعات -->
+    <h3 id="forecast-title"></h3>
+    <div class="forecast" id="forecast"></div>
+
+    <p class="credit">
+      <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
+    </p>
+  </div>
+
+  <script>
+    /* الدرس 27: تحويل رقم الطقس لوصف */
+    function describeWeather(code) {
+      if (code === 0) {
+        return "☀️ سماء صافية";
+      }
+      if (code <= 3) {
+        return "⛅ غائم جزئياً";
+      }
+      if (code === 45 || code === 48) {
+        return "🌫️ ضباب";
+      }
+      if (code >= 51 && code <= 57) {
+        return "🌦️ رذاذ";
+      }
+      if (code >= 61 && code <= 67) {
+        return "🌧️ مطر";
+      }
+      if (code >= 71 && code <= 77) {
+        return "❄️ ثلج";
+      }
+      if (code >= 80 && code <= 82) {
+        return "🌧️ زخات مطر";
+      }
+      if (code >= 85 && code <= 86) {
+        return "❄️ زخات ثلج";
+      }
+      if (code >= 95) {
+        return "⛈️ عاصفة رعدية";
+      }
+      return "🌡️ طقس عادي";
+    }
+
+    /* الدرس 29: عرض توقعات الأيام */
+    function showForecast(daily) {
+      const box = document.getElementById("forecast");
+      box.innerHTML = "";
+      for (let i = 0; i < daily.time.length; i++) {
+        const date = new Date(daily.time[i] + "T12:00:00");
+        const dayName = date.toLocaleDateString("ar", { weekday: "long" });
+        const item = document.createElement("div");
+        item.className = "day";
+
+        const name = document.createElement("p");
+        name.textContent = dayName;
+
+        const icon = document.createElement("p");
+        icon.textContent = describeWeather(daily.weather_code[i]).split(" ")[0];
+
+        const hi = document.createElement("p");
+        hi.className = "hi";
+        hi.textContent = Math.round(daily.temperature_2m_max[i]) + "°";
+
+        const lo = document.createElement("p");
+        lo.className = "lo";
+        lo.textContent = Math.round(daily.temperature_2m_min[i]) + "°";
+
+        item.appendChild(name);
+        item.appendChild(icon);
+        item.appendChild(hi);
+        item.appendChild(lo);
+        box.appendChild(item);
+      }
+    }
+
+    /* الدرس 30: لون الخلفية وحفظ المدينة */
+    function changeBackground(temp) {
+      let color = "#dbeeff";
+      if (temp >= 35) {
+        color = "#ffd6b3";
+      } else if (temp >= 25) {
+        color = "#fff0b3";
+      } else if (temp <= 10) {
+        color = "#c9d9f5";
+      }
+      document.body.style.backgroundColor = color;
+    }
+
+    function saveCity(city) {
+      try {
+        localStorage.setItem("lastCity", city);
+      } catch (e) {
+      }
+    }
+
+    function loadCity() {
+      try {
+        return localStorage.getItem("lastCity");
+      } catch (e) {
+        return null;
+      }
+    }
+
+    /* الدرس 26: البحث وجلب الطقس */
+    async function getWeather() {
+      const city = document.getElementById("city-input").value.trim();
+      const status = document.getElementById("status");
+
+      if (city === "") {
+        status.textContent = "اكتب اسم المدينة";
+        return;
+      }
+
+      status.textContent = "جاري البحث...";
+
+      try {
+        const geoUrl = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(city) + "&count=1&language=ar";
+        const geoRes = await fetch(geoUrl);
+        const geoData = await geoRes.json();
+
+        if (!geoData.results) {
+          status.textContent = "ما لقيت هذي المدينة";
+          return;
+        }
+
+        const place = geoData.results[0];
+        const weatherUrl = "https://api.open-meteo.com/v1/forecast?latitude=" + place.latitude + "&longitude=" + place.longitude + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto";
+        const weatherRes = await fetch(weatherUrl);
+        const weatherData = await weatherRes.json();
+
+        const current = weatherData.current;
+        const temp = Math.round(current.temperature_2m);
+        document.getElementById("place-name").textContent = place.name;
+        document.getElementById("temp").textContent = temp + "°";
+        document.getElementById("description").textContent = describeWeather(current.weather_code);
+        document.getElementById("feels").textContent = Math.round(current.apparent_temperature) + "°";
+        document.getElementById("humidity").textContent = current.relative_humidity_2m + "%";
+        document.getElementById("wind").textContent = current.wind_speed_10m + " كم/س";
+        document.getElementById("details").style.display = "flex";
+
+        document.getElementById("forecast-title").textContent = "الأيام القادمة";
+        showForecast(weatherData.daily);
+
+        changeBackground(temp);
+        saveCity(city);
+        status.textContent = "";
+      } catch (error) {
+        status.textContent = "صار خطأ بالاتصال، تأكد من الإنترنت";
+      }
+    }
+
+    /* مفتاح Enter */
+    document.getElementById("city-input").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        getWeather();
+      }
+    });
+
+    /* تحميل آخر مدينة عند فتح الصفحة */
+    const lastCity = loadCity();
+    if (lastCity) {
+      document.getElementById("city-input").value = lastCity;
+      getWeather();
+    }
+  </script>
+</body>
+</html>
