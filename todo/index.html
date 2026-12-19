@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>قائمة المهام</title>
+  <style>
+    /* الدرس 21: الأساس */
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #eef3f8;
+      margin: 0;
+      padding: 20px;
+    }
+    .app {
+      max-width: 500px;
+      margin: 0 auto;
+      background-color: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    h1 {
+      text-align: center;
+      color: #1a73e8;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+    input {
+      flex: 1;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid gray;
+      border-radius: 8px;
+    }
+    button {
+      background-color: #1a73e8;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      background-color: #f5f5f5;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 8px;
+      font-size: 18px;
+    }
+    #error {
+      color: red;
+    }
+
+    /* الدرس 22: الحذف والإنجاز */
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    li span {
+      flex: 1;
+      cursor: pointer;
+    }
+    .done {
+      text-decoration: line-through;
+      color: gray;
+    }
+    .del {
+      background-color: #d93025;
+      padding: 5px 12px;
+      font-size: 14px;
+    }
+
+    /* الدرس 23: العداد */
+    #counter {
+      text-align: center;
+      font-weight: bold;
+    }
+    .clear {
+      background-color: #d93025;
+      width: 100%;
+    }
+
+    /* الدرس 25: الفلاتر */
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .filter {
+      background-color: #dddddd;
+      color: #333333;
+      padding: 6px 14px;
+      font-size: 14px;
+    }
+    .filter.active {
+      background-color: #1a73e8;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>قائمة المهام</h1>
+
+    <!-- الدرس 21: إضافة مهمة -->
+    <div class="row">
+      <input type="text" id="task-input" placeholder="اكتب مهمة جديدة">
+      <button onclick="addTask()">إضافة</button>
+    </div>
+    <p id="error"></p>
+
+    <!-- الدرس 25: الفلاتر -->
+    <div class="filters">
+      <button class="filter active" id="f-all" onclick="setFilter('all')">الكل</button>
+      <button class="filter" id="f-active" onclick="setFilter('active')">غير منجزة</button>
+      <button class="filter" id="f-done" onclick="setFilter('done')">منجزة</button>
+    </div>
+
+    <ul id="task-list"></ul>
+
+    <!-- الدرس 23: العداد وحذف المنجزة -->
+    <p id="counter"></p>
+    <button class="clear" onclick="clearDone()">حذف المنجزة</button>
+  </div>
+
+  <script>
+    let filter = "all";
+    let tasks = [];
+
+    /* الدرس 21 و 22: إضافة وحذف وإنجاز */
+    function addTask() {
+      const input = document.getElementById("task-input");
+      const text = input.value.trim();
+      const error = document.getElementById("error");
+      if (text === "") {
+        error.textContent = "اكتب مهمة أول";
+        return;
+      }
+      error.textContent = "";
+      tasks.push({ text: text, done: false });
+      input.value = "";
+      saveTasks();
+      render();
+    }
+
+    function toggleTask(i) {
+      tasks[i].done = !tasks[i].done;
+      saveTasks();
+      render();
+    }
+
+    function deleteTask(i) {
+      tasks.splice(i, 1);
+      saveTasks();
+      render();
+    }
+
+    /* الدرس 23: حذف المنجزة */
+    function clearDone() {
+      const remaining = [];
+      for (let i = 0; i < tasks.length; i++) {
+        if (!tasks[i].done) {
+          remaining.push(tasks[i]);
+        }
+      }
+      tasks = remaining;
+      saveTasks();
+      render();
+    }
+
+    /* الدرس 24: الحفظ */
+    function saveTasks() {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function loadTasks() {
+      const saved = localStorage.getItem("tasks");
+      if (saved) {
+        tasks = JSON.parse(saved);
+      }
+    }
+
+    /* الدرس 25: الفلاتر */
+    function setFilter(name) {
+      filter = name;
+      const ids = ["all", "active", "done"];
+      for (let i = 0; i < ids.length; i++) {
+        const btn = document.getElementById("f-" + ids[i]);
+        if (ids[i] === name) {
+          btn.className = "filter active";
+        } else {
+          btn.className = "filter";
+        }
+      }
+      render();
+    }
+
+    /* رسم القائمة */
+    function render() {
+      const list = document.getElementById("task-list");
+      list.innerHTML = "";
+      let remaining = 0;
+      for (let i = 0; i < tasks.length; i++) {
+        if (!tasks[i].done) {
+          remaining = remaining + 1;
+        }
+        if (filter === "active" && tasks[i].done) {
+          continue;
+        }
+        if (filter === "done" && !tasks[i].done) {
+          continue;
+        }
+        const li = document.createElement("li");
+        const span = document.createElement("span");
+        span.textContent = tasks[i].text;
+        if (tasks[i].done) {
+          span.className = "done";
+        }
+        span.onclick = function () { toggleTask(i); };
+        const del = document.createElement("button");
+        del.textContent = "حذف";
+        del.className = "del";
+        del.onclick = function () { deleteTask(i); };
+        li.appendChild(span);
+        li.appendChild(del);
+        list.appendChild(li);
+      }
+      document.getElementById("counter").textContent = "المتبقي: " + remaining + " من " + tasks.length;
+    }
+
+    /* الدرس 25: مفتاح Enter */
+    document.getElementById("task-input").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        addTask();
+      }
+    });
+
+    /* بداية التشغيل */
+    loadTasks();
+    render();
+  </script>
+</body>
+</html>
