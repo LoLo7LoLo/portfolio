@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مطعم النخيل</title>
+  <style>
+    /* الدرس 12: الأساس والواجهة */
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #fffaf0;
+    }
+    header {
+      background-color: #8b2e1a;
+      color: white;
+      text-align: center;
+      padding: 60px 20px;
+    }
+    header h1 {
+      font-size: 36px;
+      margin: 0 0 10px;
+    }
+    header p {
+      font-size: 20px;
+      margin: 0 0 20px;
+    }
+    .btn {
+      background-color: orange;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      font-size: 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    /* الدرس 13: قائمة الطعام */
+    .menu {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 30px 20px;
+    }
+    .menu h2 {
+      text-align: center;
+      color: #8b2e1a;
+      font-size: 30px;
+    }
+    .dishes {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    .dish {
+      background-color: white;
+      border-radius: 15px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      padding: 20px;
+      flex: 1;
+      min-width: 220px;
+      text-align: center;
+    }
+    .dish h3 {
+      color: #8b2e1a;
+      margin-top: 0;
+    }
+    .price {
+      color: orange;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    /* الدرس 14: شريط التنقل وعن المطعم */
+    nav {
+      background-color: white;
+      display: flex;
+      justify-content: center;
+      gap: 25px;
+      padding: 15px;
+      position: sticky;
+      top: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    nav a {
+      color: #8b2e1a;
+      text-decoration: none;
+      font-size: 18px;
+    }
+    nav a:hover {
+      color: orange;
+    }
+    .about {
+      background-color: white;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    .about h2 {
+      color: #8b2e1a;
+      font-size: 30px;
+    }
+    .about p {
+      max-width: 600px;
+      margin: 0 auto;
+      font-size: 18px;
+      line-height: 1.8;
+    }
+
+    /* الدرس 15: التواصل والتذييل والجوال */
+    .contact {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 30px 20px;
+      text-align: center;
+    }
+    .contact h2 {
+      color: #8b2e1a;
+      font-size: 30px;
+    }
+    .contact p {
+      font-size: 18px;
+    }
+    footer {
+      background-color: #8b2e1a;
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+    footer p {
+      margin: 0;
+    }
+    @media (max-width: 600px) {
+      header {
+        padding: 40px 15px;
+      }
+      header h1 {
+        font-size: 28px;
+      }
+      nav {
+        gap: 15px;
+      }
+    }
+
+    /* الدرس 16: رسالة الطلب */
+    #message {
+      text-align: center;
+      color: green;
+      font-size: 22px;
+      min-height: 30px;
+    }
+
+    /* الدرس 18: سلة الطلبات */
+    .cart {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 30px 20px;
+      text-align: center;
+    }
+    .cart h2 {
+      color: #8b2e1a;
+      font-size: 30px;
+    }
+    #cart-list {
+      list-style: none;
+      padding: 0;
+      font-size: 18px;
+    }
+    #total {
+      font-weight: bold;
+      font-size: 20px;
+    }
+
+    /* الدرس 19: التوصيل المجاني */
+    #free-delivery {
+      color: green;
+      font-size: 18px;
+    }
+
+    /* الدرس 20: نموذج التواصل */
+    .contact input {
+      display: block;
+      width: 100%;
+      max-width: 400px;
+      margin: 10px auto;
+      padding: 10px;
+      border: 1px solid gray;
+      border-radius: 8px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+    #form-msg {
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <!-- الدرس 14: شريط التنقل -->
+  <nav>
+    <a href="#menu">القائمة</a>
+    <a href="#about">عن المطعم</a>
+    <a href="#contact">تواصل</a>
+  </nav>
+
+  <!-- الدرس 12: الواجهة -->
+  <header>
+    <h1>مطعم النخيل</h1>
+    <p>أطيب الأكلات بطعم البيت</p>
+    <a href="#menu" class="btn">شاهد القائمة</a>
+  </header>
+
+  <!-- الدرس 13 و 16 و 18: قائمة الطعام -->
+  <section class="menu" id="menu">
+    <h2>قائمة الطعام</h2>
+    <p id="message"></p>
+    <div class="dishes">
+      <div class="dish">
+        <h3>برغر لحم</h3>
+        <p>لحم طازج مع خضار وصوص خاص.</p>
+        <p class="price">5000 دينار</p>
+        <button class="btn" onclick="order('برغر لحم', 5000)">اطلب</button>
+      </div>
+      <div class="dish">
+        <h3>بيتزا</h3>
+        <p>جبن وطماطم وزيتون.</p>
+        <p class="price">7000 دينار</p>
+        <button class="btn" onclick="order('بيتزا', 7000)">اطلب</button>
+      </div>
+      <div class="dish">
+        <h3>شاورما</h3>
+        <p>دجاج مع ثوم وخبز طازج.</p>
+        <p class="price">3000 دينار</p>
+        <button class="btn" onclick="order('شاورما', 3000)">اطلب</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- الدرس 18 و 19: سلة الطلبات -->
+  <section class="cart">
+    <h2>سلة الطلبات</h2>
+    <ul id="cart-list"></ul>
+    <p id="total"></p>
+    <p id="free-delivery"></p>
+    <button class="btn" onclick="clearCart()">إفراغ السلة</button>
+  </section>
+
+  <!-- الدرس 14: عن المطعم -->
+  <section class="about" id="about">
+    <h2>عن المطعم</h2>
+    <p>نقدم لكم أطيب الأكلات بمكونات طازجة ووصفات بيتية، من عائلة تحب الطبخ وتحب ضيوفها.</p>
+  </section>
+
+  <!-- الدرس 15 و 20: التواصل والتذييل -->
+  <section class="contact" id="contact">
+    <h2>تواصل معنا</h2>
+    <p>مفتوح يومياً من 12 ظهراً إلى 11 مساءً</p>
+    <p>رقم الهاتف: 0000 000 0000</p>
+    <p>العنوان: اكتب عنوانك هنا</p>
+    <input type="text" id="cname" placeholder="اسمك">
+    <input type="text" id="cphone" placeholder="رقم هاتفك">
+    <button class="btn" type="button" onclick="sendForm()">إرسال</button>
+    <p id="form-msg"></p>
+  </section>
+
+  <footer>
+    <p>مطعم النخيل - 2026</p>
+  </footer>
+
+  <!-- الدروس 16 إلى 20: JavaScript -->
+  <script>
+    let cart = [];
+    let count = 0;
+
+    function order(name, price) {
+      count = count + 1;
+      cart.push({ name: name, price: price });
+      document.getElementById("message").textContent = "تم طلب: " + name + " (عدد الطلبات: " + count + ")";
+      showCart();
+    }
+
+    function showCart() {
+      const list = document.getElementById("cart-list");
+      list.innerHTML = "";
+      let total = 0;
+      for (let i = 0; i < cart.length; i++) {
+        const li = document.createElement("li");
+        li.textContent = cart[i].name + " - " + cart[i].price + " دينار";
+        list.appendChild(li);
+        total = total + cart[i].price;
+      }
+      const totalText = document.getElementById("total");
+      const deliveryText = document.getElementById("free-delivery");
+      if (cart.length === 0) {
+        totalText.textContent = "السلة فارغة";
+        deliveryText.textContent = "";
+      } else {
+        totalText.textContent = "المجموع: " + total + " دينار";
+        if (total >= 15000) {
+          deliveryText.textContent = "مبروك! التوصيل مجاني";
+        } else {
+          deliveryText.textContent = "اطلب بـ 15000 دينار أو أكثر للتوصيل المجاني";
+        }
+      }
+    }
+
+    function clearCart() {
+      cart = [];
+      count = 0;
+      document.getElementById("message").textContent = "";
+      showCart();
+    }
+
+    function sendForm() {
+      const n = document.getElementById("cname").value;
+      const p = document.getElementById("cphone").value;
+      const msg = document.getElementById("form-msg");
+      if (n === "" || p === "") {
+        msg.textContent = "الرجاء كتابة الاسم والهاتف";
+        msg.style.color = "red";
+      } else {
+        msg.textContent = "شكراً " + n + "، راح نتواصل وياك";
+        msg.style.color = "green";
+      }
+    }
+
+    showCart();
+  </script>
+</body>
+</html>
