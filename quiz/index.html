@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لعبة الأسئلة</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #fff4e0;
+      margin: 0;
+      padding: 20px;
+    }
+    .game {
+      max-width: 450px;
+      margin: 0 auto;
+      background-color: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      text-align: center;
+    }
+    h1 {
+      color: #e67e22;
+    }
+    #level-screen, #count-screen, #quiz-screen {
+      display: none;
+    }
+    .grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+    .option {
+      display: block;
+      width: 100%;
+      background-color: #e67e22;
+      color: white;
+      border: none;
+      padding: 14px;
+      margin: 10px 0;
+      font-size: 18px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .option:hover {
+      background-color: #cf6d17;
+    }
+    .small-option {
+      flex: 1 1 28%;
+      background-color: #e67e22;
+      color: white;
+      border: none;
+      padding: 14px;
+      font-size: 18px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .back {
+      background: none;
+      border: none;
+      color: gray;
+      font-size: 16px;
+      text-decoration: underline;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+    #progress {
+      color: gray;
+    }
+    #timer {
+      font-size: 20px;
+      font-weight: bold;
+      color: #d93025;
+      min-height: 28px;
+    }
+    #question {
+      font-size: 22px;
+      margin: 20px 0;
+    }
+    #result {
+      font-size: 22px;
+      font-weight: bold;
+      min-height: 30px;
+    }
+    .next {
+      display: none;
+      background-color: #2c3e50;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin: 8px 4px 0;
+    }
+    #count-note, #best {
+      color: gray;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="game">
+    <h1>لعبة الأسئلة</h1>
+
+    <!-- 1: اختيار القسم -->
+    <div id="menu-screen">
+      <p>اختر القسم:</p>
+      <div id="category-buttons"></div>
+    </div>
+
+    <!-- 2: اختيار المستوى -->
+    <div id="level-screen">
+      <p id="level-title"></p>
+      <div id="level-buttons"></div>
+      <button class="back" onclick="showScreen('menu-screen')">رجوع</button>
+    </div>
+
+    <!-- 3: اختيار عدد الأسئلة -->
+    <div id="count-screen">
+      <p id="count-title"></p>
+      <div id="count-buttons" class="grid"></div>
+      <p id="count-note"></p>
+      <p id="best"></p>
+      <button class="back" onclick="showScreen('level-screen')">رجوع</button>
+    </div>
+
+    <!-- 4: الأسئلة -->
+    <div id="quiz-screen">
+      <p id="progress"></p>
+      <p id="timer"></p>
+      <p id="question"></p>
+      <div id="options"></div>
+      <p id="result"></p>
+      <button id="next" class="next" onclick="nextQuestion()">التالي</button>
+      <button id="again-btn" class="next" onclick="startGame()">العب مرة ثانية</button>
+      <button id="menu-btn" class="next" onclick="backToMenu()">القائمة الرئيسية</button>
+    </div>
+  </div>
+
+  <script>
+    window.onerror = function (msg, src, line) {
+      document.body.insertAdjacentHTML(
+        "afterbegin",
+        "<p style='color:red;direction:ltr;font-size:18px'>Error: " + msg + " (line " + line + ")</p>"
+      );
+    };
+  </script>
+
+  <script>
+    const categoryNames = {
+      general: "معلومات عامة",
+      math: "رياضيات",
+      science: "علوم",
+      football: "كرة القدم",
+      geography: "جغرافيا"
+    };
+    const levelNames = {
+      easy: "سهل",
+      medium: "متوسط",
+      hard: "صعب",
+      expert: "صعب جداً"
+    };
+    const levelKeys = ["easy", "medium", "hard", "expert"];
+    const countOptions = [5, 10, 15, 20, 25, 30];
+    const screens = ["menu-screen", "level-screen", "count-screen", "quiz-screen"];
+
+    /* بنك الأسئلة: [السؤال، الإجابة الصحيحة، خطأ، خطأ، خطأ] */
+    const bank = {
+      general: {
+        easy: [
+          ["ما عاصمة فرنسا؟", "باريس", "روما", "مدريد", "برلين"],
+          ["كم عدد أيام الأسبوع؟", "7", "6", "5", "8"],
+          ["كم عدد ألوان قوس قزح؟", "7", "5", "6", "8"],
+          ["ما الحيوان الذي يُلقَّب بملك الغابة؟", "الأسد", "النمر", "الفيل", "الذئب"],
+          ["كم شهراً في السنة؟", "12", "10", "11", "13"],
+          ["ما لون السماء في يوم صافٍ؟", "أزرق", "أخضر", "أحمر", "أصفر"],
+          ["أي هذه الحيوانات يستطيع الطيران؟", "النسر", "الأسد", "الحصان", "الجمل"],
+          ["كم عدد أصابع اليد الواحدة؟", "5", "4", "6", "10"]
+        ],
+        medium: [
+          ["كم عدد قارات العالم؟", "7", "5", "6", "8"],
+          ["ما أكبر محيط في العالم؟", "الهادئ", "الأطلسي", "الهندي", "المتجمد الشمالي"],
+          ["ما الحيوان الأسرع على اليابسة؟", "الفهد", "الأسد", "الحصان", "الغزال"],
+          ["أي هذه الأعضاء يضخ الدم في الجسم؟", "القلب", "الكبد", "الرئة", "الكلية"],
+          ["كم عدد حروف اللغة العربية؟", "28", "26", "29", "30"],
+          ["ما أطول نهر في إفريقيا؟", "النيل", "الكونغو", "النيجر", "الزمبيزي"],
+          ["كم عدد أضلاع الشكل السداسي؟", "6", "5", "7", "8"],
+          ["ما العملة الرسمية لليابان؟", "الين", "الوون", "اليوان", "الدولار"]
+        ],
+        hard: [
+          ["من رسم لوحة الموناليزا؟", "ليوناردو دا فينشي", "بيكاسو", "فان جوخ", "مايكل أنجلو"],
+          ["ما أصغر دولة في العالم مساحةً؟", "الفاتيكان", "موناكو", "سان مارينو", "مالطا"],
+          ["في أي سنة هبط الإنسان على القمر لأول مرة؟", "1969", "1959", "1975", "1981"],
+          ["ما أكبر صحراء حارة في العالم؟", "الصحراء الكبرى", "كالاهاري", "النفود", "الربع الخالي"],
+          ["من يُنسب إليه عادةً اختراع المصباح الكهربائي العملي؟", "توماس إديسون", "نيكولا تسلا", "غراهام بيل", "ألبرت أينشتاين"],
+          ["ما عاصمة أستراليا؟", "كانبرا", "سيدني", "ملبورن", "بيرث"],
+          ["كم عدد اللاعبين داخل الملعب في فريق كرة السلة؟", "5", "6", "7", "11"],
+          ["من مؤلف مسرحية «روميو وجولييت»؟", "شكسبير", "موليير", "تولستوي", "دانتي"]
+        ],
+        expert: [
+          ["ما أطول سلسلة جبال فوق سطح الأرض؟", "الأنديز", "الهيمالايا", "الروكي", "الألب"],
+          ["من هو أول إنسان سافر إلى الفضاء؟", "يوري غاغارين", "نيل أرمسترونغ", "جون غلين", "أليكسي ليونوف"],
+          ["ما عاصمة كندا؟", "أوتاوا", "تورنتو", "مونتريال", "فانكوفر"],
+          ["ما أكبر دولة في العالم مساحةً؟", "روسيا", "كندا", "الصين", "الولايات المتحدة"],
+          ["في أي محيط يقع خندق ماريانا؟", "الهادئ", "الأطلسي", "الهندي", "المتجمد الشمالي"],
+          ["كم عدد الدول دائمة العضوية في مجلس الأمن الدولي؟", "5", "7", "10", "15"],
+          ["ما أعلى جبل في العالم فوق مستوى سطح البحر؟", "إيفرست", "كي 2", "كانشنجنجا", "ماكينلي"],
+          ["من كتب رواية «الأمير الصغير»؟", "أنطوان دو سانت إكزوبيري", "فيكتور هوغو", "جول فيرن", "ألبير كامو"]
+        ]
+      },
+      science: {
+        easy: [
+          ["ما الغاز الذي نتنفسه لنعيش؟", "الأكسجين", "النيتروجين", "الهيدروجين", "الهيليوم"],
+          ["ما اسم الكوكب الذي نعيش عليه؟", "الأرض", "المريخ", "الزهرة", "زحل"],
+          ["ما مصدر الضوء والحرارة الرئيسي للأرض؟", "الشمس", "القمر", "النجوم", "الرياح"],
+          ["في أي حالة يكون الماء عند التجمد؟", "صلب", "غاز", "سائل", "بخار"],
+          ["كم عدد الحواس الأساسية عند الإنسان؟", "5", "3", "4", "6"],
+          ["أي هذه الحيوانات يعطينا الحليب؟", "البقرة", "الدجاجة", "السمكة", "الأفعى"],
+          ["ما لون الدم في جسم الإنسان؟", "أحمر", "أزرق", "أخضر", "أصفر"],
+          ["أي هذه الأعضاء نستخدمه للرؤية؟", "العين", "الأذن", "الأنف", "اللسان"]
+        ],
+        medium: [
+          ["ما أكبر كوكب في المجموعة الشمسية؟", "المشتري", "زحل", "الأرض", "نبتون"],
+          ["ما الصيغة الكيميائية للماء؟", "H2O", "CO2", "O2", "NaCl"],
+          ["ما الكوكب المعروف بالأحمر؟", "المريخ", "الزهرة", "عطارد", "زحل"],
+          ["كم عدد كواكب المجموعة الشمسية؟", "8", "9", "7", "10"],
+          ["ما الغاز الذي تمتصه النباتات في البناء الضوئي؟", "ثاني أكسيد الكربون", "الأكسجين", "النيتروجين", "الهيدروجين"],
+          ["ما أقرب كوكب إلى الشمس؟", "عطارد", "الزهرة", "الأرض", "المريخ"],
+          ["ما أسرع شيء في الكون؟", "الضوء", "الصوت", "الرياح", "الكهرباء"],
+          ["ما المعدن الذي يكون سائلاً في درجة حرارة الغرفة؟", "الزئبق", "الحديد", "النحاس", "الألمنيوم"]
+        ],
+        hard: [
+          ["كم عدد عظام جسم الإنسان البالغ؟", "206", "106", "306", "406"],
+          ["ما الغاز الأكثر وفرة في الغلاف الجوي للأرض؟", "النيتروجين", "الأكسجين", "الهيدروجين", "ثاني أكسيد الكربون"],
+          ["ما الرمز الكيميائي للذهب؟", "Au", "Ag", "Fe", "Gd"],
+          ["ما أصغر وحدة بنائية في الكائن الحي؟", "الخلية", "النسيج", "العضو", "الجهاز"],
+          ["أي جزء في الخلية النباتية يحتوي على الكلوروفيل؟", "البلاستيدات الخضراء", "النواة", "الميتوكوندريا", "الفجوة"],
+          ["ما سرعة الضوء تقريباً؟", "300 ألف كم/ث", "30 ألف كم/ث", "3 آلاف كم/ث", "3 ملايين كم/ث"],
+          ["ما اسم عملية تحول الماء السائل إلى بخار؟", "التبخر", "التكثف", "التجمد", "الانصهار"],
+          ["ما الكوكب الأكثر سخونة في المجموعة الشمسية؟", "الزهرة", "عطارد", "المريخ", "المشتري"]
+        ],
+        expert: [
+          ["ما الرمز الكيميائي للصوديوم؟", "Na", "So", "S", "Sd"],
+          ["ما العدد الذري للهيدروجين؟", "1", "2", "8", "0"],
+          ["ما أقرب مجرة حلزونية كبيرة إلى مجرة درب التبانة؟", "أندروميدا", "المثلث", "الدوامة", "عباد الشمس"],
+          ["أي فيتامين ينتجه الجسم عند التعرض للشمس؟", "فيتامين د", "فيتامين ج", "فيتامين أ", "فيتامين ب12"],
+          ["ما أصغر عظمة في جسم الإنسان؟", "الركاب", "المطرقة", "السندان", "الزند"],
+          ["كم عدد الكروموسومات في الخلية الجسدية البشرية؟", "46", "23", "44", "48"],
+          ["ما العنصر الذي رمزه الكيميائي Fe؟", "الحديد", "الفلور", "الفرانسيوم", "الفوسفور"],
+          ["من وضع نظرية النسبية؟", "ألبرت أينشتاين", "إسحاق نيوتن", "غاليليو", "نيلز بور"]
+        ]
+      },
+      football: {
+        easy: [
+          ["كم عدد اللاعبين في فريق كرة القدم داخل الملعب؟", "11", "10", "9", "12"],
+          ["كم مدة المباراة الرسمية دون الوقت الإضافي؟", "90 دقيقة", "60 دقيقة", "80 دقيقة", "120 دقيقة"],
+          ["من اللاعب الوحيد الذي يلمس الكرة بيده داخل منطقة الجزاء؟", "حارس المرمى", "المدافع", "المهاجم", "الحكم"],
+          ["ما لون البطاقة التي تعني الطرد؟", "الحمراء", "الصفراء", "الزرقاء", "الخضراء"],
+          ["كم عدد أشواط المباراة الأساسية؟", "شوطان", "ثلاثة", "أربعة", "شوط واحد"],
+          ["ماذا يُسمّى تسجيل الكرة داخل المرمى؟", "هدف", "ركلة", "تمريرة", "رمية"],
+          ["ما شكل كرة القدم؟", "كروي", "مكعب", "مثلث", "مستطيل"],
+          ["ما اسم الركلة التي تُنفَّذ من نقطة قريبة من المرمى بعد خطأ داخل المنطقة؟", "ركلة جزاء", "ركلة ركنية", "رمية تماس", "ركلة حرة"]
+        ],
+        medium: [
+          ["أي دولة فازت بكأس العالم 2018؟", "فرنسا", "كرواتيا", "البرازيل", "ألمانيا"],
+          ["أي دولة فازت بكأس العالم 2022؟", "الأرجنتين", "فرنسا", "البرازيل", "كرواتيا"],
+          ["أي منتخب هو الأكثر فوزاً بكأس العالم؟", "البرازيل", "ألمانيا", "إيطاليا", "الأرجنتين"],
+          ["من اللاعب الملقب بـ«الجوهرة السوداء»؟", "بيليه", "مارادونا", "رونالدو", "ميسي"],
+          ["في أي دولة يلعب نادي ريال مدريد؟", "إسبانيا", "إيطاليا", "فرنسا", "البرتغال"],
+          ["أي نادٍ يُلقَّب بـ«البلوغرانا»؟", "برشلونة", "ريال مدريد", "أتلتيكو مدريد", "فالنسيا"],
+          ["ما جنسية اللاعب ليونيل ميسي؟", "أرجنتيني", "برازيلي", "إسباني", "أوروغواني"],
+          ["ما أقل عدد لاعبين يمكن أن يكمل به الفريق المباراة؟", "7", "8", "9", "11"]
+        ],
+        hard: [
+          ["أي دولة استضافت كأس العالم 2010؟", "جنوب إفريقيا", "البرازيل", "ألمانيا", "روسيا"],
+          ["أي دولة استضافت كأس العالم 2014؟", "البرازيل", "جنوب إفريقيا", "روسيا", "قطر"],
+          ["من فاز بكأس العالم 2010؟", "إسبانيا", "هولندا", "ألمانيا", "الأوروغواي"],
+          ["من فاز بكأس العالم 2014؟", "ألمانيا", "الأرجنتين", "هولندا", "البرازيل"],
+          ["من فاز بجائزة الكرة الذهبية لعام 2018؟", "لوكا مودريتش", "كريستيانو رونالدو", "محمد صلاح", "كيليان مبابي"],
+          ["أي دولة استضافت كأس العالم 2022؟", "قطر", "روسيا", "البرازيل", "الولايات المتحدة"],
+          ["من الحارس الإيطالي الذي فاز بكأس العالم 2006؟", "بوفون", "كاسياس", "نوير", "شمايكل"],
+          ["من فاز بكأس العالم 2006؟", "إيطاليا", "فرنسا", "ألمانيا", "البرازيل"]
+        ],
+        expert: [
+          ["أي دولة استضافت أول كأس عالم عام 1930؟", "الأوروغواي", "البرازيل", "إيطاليا", "فرنسا"],
+          ["من فاز بكأس العالم 2002؟", "البرازيل", "ألمانيا", "تركيا", "إسبانيا"],
+          ["أي دولتين استضافتا كأس العالم 2002 معاً؟", "كوريا الجنوبية واليابان", "فرنسا وبلجيكا", "ألمانيا وهولندا", "الولايات المتحدة وكندا"],
+          ["من سجل هدف «يد الله» في كأس العالم 1986؟", "مارادونا", "بيليه", "ميسي", "زيدان"],
+          ["من اللاعب الفرنسي الذي طُرد في نهائي كأس العالم 2006؟", "زين الدين زيدان", "تييري هنري", "باتريك فييرا", "فرانك ريبيري"],
+          ["أي نادٍ فاز بدوري أبطال أوروبا 2005 بعد تأخره 0-3 في الشوط الأول؟", "ليفربول", "ميلان", "تشيلسي", "برشلونة"],
+          ["من الحارس الملقب بـ«العنكبوت الأسود»؟", "ليف ياشين", "غوردون بانكس", "دينو زوف", "بيتر شمايكل"],
+          ["من فاز بأول بطولة أمم أوروبا عام 1960؟", "الاتحاد السوفيتي", "إسبانيا", "يوغوسلافيا", "فرنسا"]
+        ]
+      },
+      geography: {
+        easy: [
+          ["ما عاصمة مصر؟", "القاهرة", "الإسكندرية", "الجيزة", "أسوان"],
+          ["ما عاصمة السعودية؟", "الرياض", "جدة", "مكة", "الدمام"],
+          ["ما عاصمة العراق؟", "بغداد", "البصرة", "أربيل", "الموصل"],
+          ["في أي قارة تقع مصر؟", "إفريقيا", "آسيا", "أوروبا", "أمريكا"],
+          ["ما أكبر قارات العالم مساحةً؟", "آسيا", "إفريقيا", "أوروبا", "أستراليا"],
+          ["ما عاصمة بريطانيا؟", "لندن", "باريس", "دبلن", "مانشستر"],
+          ["في أي قارة تقع البرازيل؟", "أمريكا الجنوبية", "إفريقيا", "آسيا", "أوروبا"],
+          ["في أي قارة تقع اليابان؟", "آسيا", "أوروبا", "إفريقيا", "أستراليا"]
+        ],
+        medium: [
+          ["ما عاصمة تركيا؟", "أنقرة", "إسطنبول", "إزمير", "بورصة"],
+          ["ما عاصمة إيطاليا؟", "روما", "ميلانو", "نابولي", "فلورنسا"],
+          ["ما عاصمة ألمانيا؟", "برلين", "ميونخ", "هامبورغ", "فرانكفورت"],
+          ["ما أكبر دولة عربية مساحةً؟", "الجزائر", "السعودية", "السودان", "ليبيا"],
+          ["أي دولة تُلقَّب بـ«بلد المليون شهيد»؟", "الجزائر", "ليبيا", "تونس", "المغرب"],
+          ["على أي بحر تطل مدينة جدة؟", "البحر الأحمر", "البحر المتوسط", "الخليج العربي", "بحر العرب"],
+          ["ما عاصمة المغرب؟", "الرباط", "الدار البيضاء", "مراكش", "فاس"],
+          ["ما أكبر جزيرة في العالم؟", "غرينلاند", "مدغشقر", "بورنيو", "سومطرة"]
+        ],
+        hard: [
+          ["ما عاصمة البرازيل؟", "برازيليا", "ريو دي جانيرو", "ساو باولو", "سلفادور"],
+          ["ما عاصمة الأرجنتين؟", "بوينس آيرس", "كوردوبا", "روزاريو", "مونتيفيديو"],
+          ["ما عاصمة سويسرا؟", "برن", "زيورخ", "جنيف", "بازل"],
+          ["ما عاصمة نيجيريا؟", "أبوجا", "لاغوس", "كانو", "إبادان"],
+          ["ما أطول نهر في أوروبا؟", "الفولغا", "الدانوب", "الراين", "السين"],
+          ["ما أكبر بحيرة في العالم من حيث المساحة؟", "بحر قزوين", "بحيرة سوبيريور", "بحيرة فيكتوريا", "بحيرة بايكال"],
+          ["ما الدولة الإفريقية الأكثر سكاناً؟", "نيجيريا", "إثيوبيا", "مصر", "جنوب إفريقيا"],
+          ["ما عاصمة كوريا الجنوبية؟", "سول", "بوسان", "إنتشون", "دايغو"]
+        ],
+        expert: [
+          ["ما عاصمة نيوزيلندا؟", "ويلينغتون", "أوكلاند", "كرايستشيرش", "هاميلتون"],
+          ["ما عاصمة كازاخستان؟", "أستانا", "ألماتي", "بيشكيك", "طشقند"],
+          ["ما العاصمة الرسمية لتنزانيا؟", "دودوما", "دار السلام", "أروشا", "زنجبار"],
+          ["ما عاصمة ميانمار؟", "نايبيداو", "يانغون", "ماندلاي", "بيغو"],
+          ["ما أعمق بحيرة في العالم؟", "بحيرة بايكال", "بحيرة تنجانيقا", "بحيرة سوبيريور", "بحر قزوين"],
+          ["ما أعلى شلال في العالم؟", "شلال أنجل", "شلال نياغرا", "شلال فيكتوريا", "شلال إغواسو"],
+          ["ما الإمارة الصغيرة الواقعة بين فرنسا وإسبانيا؟", "أندورا", "موناكو", "ليختنشتاين", "سان مارينو"],
+          ["ما عاصمة بيرو؟", "ليما", "كيتو", "بوغوتا", "سانتياغو"]
+        ]
+      }
+    };
+
+    let category = "";
+    let level = "";
+    let count = 10;
+    let questions = [];
+     let current = 0;
+    let score = 0;
+    let answered = false;
+    let timeLeft = 15;
+    let timerId = null;
+
+    /* أدوات عامة */
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function shuffle(list) {
+      const copy = list.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = temp;
+      }
+      return copy;
+    }
+
+    function rowToQuestion(row) {
+      const options = shuffle([row[1], row[2], row[3], row[4]]);
+      return { q: row[0], options: options, correct: options.indexOf(row[1]) };
+    }
+
+    /* أسئلة الرياضيات تتولد بالكود */
+    function makeWrongOptions(answer) {
+      const wrong = [];
+      while (wrong.length < 3) {
+        let offset = randomInt(1, 10);
+        if (Math.random() < 0.5) {
+          offset = -offset;
+        }
+        const value = answer + offset;
+        if (value >= 0 && wrong.indexOf(value) === -1) {
+          wrong.push(value);
+        }
+      }
+      return wrong;
+    }
+
+    function makeMathQuestion(lvl) {
+      let text = "";
+      let answer = 0;
+      if (lvl === "easy") {
+        const a = randomInt(1, 20);
+        const b = randomInt(1, 20);
+        if (Math.random() < 0.5) {
+          text = a + " + " + b;
+          answer = a + b;
+        } else {
+          const big = Math.max(a, b);
+          const small = Math.min(a, b);
+          text = big + " - " + small;
+          answer = big - small;
+        }
+      } else if (lvl === "medium") {
+        const a = randomInt(2, 12);
+        const b = randomInt(2, 12);
+        text = a + " × " + b;
+        answer = a * b;
+      } else if (lvl === "hard") {
+        const a = randomInt(13, 25);
+        const b = randomInt(3, 9);
+        text = a + " × " + b;
+        answer = a * b;
+      } else {
+        const a = randomInt(12, 30);
+        const b = randomInt(12, 30);
+        text = a + " × " + b;
+        answer = a * b;
+      }
+      const wrong = makeWrongOptions(answer);
+      return rowToQuestion([
+        "كم يساوي \u2066" + text + "\u2069؟",
+        String(answer),
+        String(wrong[0]),
+        String(wrong[1]),
+        String(wrong[2])
+      ]);
+    }
+
+    function buildQuestions() {
+      const list = [];
+      if (category === "math") {
+        for (let i = 0; i < count; i++) {
+          list.push(makeMathQuestion(level));
+        }
+        return list;
+      }
+      const first = shuffle(bank[category][level]);
+      let others = [];
+      for (let i = 0; i < levelKeys.length; i++) {
+        if (levelKeys[i] !== level) {
+          others = others.concat(bank[category][levelKeys[i]]);
+        }
+      }
+      const rows = first.concat(shuffle(others)).slice(0, count);
+      for (let i = 0; i < rows.length; i++) {
+        list.push(rowToQuestion(rows[i]));
+      }
+      return list;
+    }
+
+    /* الأصوات */
+    let audioCtx = null;
+
+    function beep(frequency, duration) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.value = frequency;
+        gain.gain.value = 0.1;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+      }
+    }
+
+    function playCorrect() {
+      beep(880, 0.15);
+    }
+
+    function playWrong() {
+      beep(200, 0.3);
+    }
+
+    /* حفظ أفضل نسبة */
+    function bestKey() {
+      return "best-" + category + "-" + level;
+    }
+
+    function saveBest(value) {
+      try {
+        localStorage.setItem(bestKey(), value);
+      } catch (e) {
+      }
+    }
+
+    function loadBest() {
+      try {
+        const value = localStorage.getItem(bestKey());
+        if (value === null) {
+          return 0;
+        }
+        return Number(value);
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    /* المؤقت */
+    function getTimeLimit() {
+      if (category === "math" && level === "hard") {
+        return 25;
+      }
+      if (category === "math" && level === "expert") {
+        return 40;
+      }
+      return 15;
+    }
+
+    function updateTimerText() {
+      document.getElementById("timer").textContent = "⏱️ " + timeLeft;
+    }
+
+    function stopTimer() {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      timeLeft = getTimeLimit();
+      updateTimerText();
+      timerId = setInterval(function () {
+        timeLeft = timeLeft - 1;
+        updateTimerText();
+        if (timeLeft <= 0) {
+          answer(-1);
+        }
+      }, 1000);
+    }
+
+    /* الشاشات */
+    function showScreen(name) {
+      for (let i = 0; i < screens.length; i++) {
+        document.getElementById(screens[i]).style.display = "none";
+      }
+      document.getElementById(name).style.display = "block";
+    }
+
+    function addButton(parent, text, className, onClick) {
+      const btn = document.createElement("button");
+      btn.className = className;
+      btn.textContent = text;
+      btn.onclick = onClick;
+      parent.appendChild(btn);
+    }
+
+    function buildMenu() {
+      const box = document.getElementById("category-buttons");
+      box.innerHTML = "";
+      for (const key in categoryNames) {
+        addButton(box, categoryNames[key], "option", function () {
+          chooseCategory(key);
+        });
+      }
+    }
+
+    function chooseCategory(key) {
+      category = key;
+      document.getElementById("level-title").textContent = "القسم: " + categoryNames[key] + " — اختر المستوى:";
+       const box = document.getElementById("level-buttons");
+      box.innerHTML = "";
+      for (let i = 0; i < levelKeys.length; i++) {
+        const levelKey = levelKeys[i];
+        addButton(box, levelNames[levelKey], "option", function () {
+          chooseLevel(levelKey);
+        });
+      }
+      showScreen("level-screen");
+    }
+
+    function chooseLevel(key) {
+      level = key;
+      document.getElementById("count-title").textContent = categoryNames[category] + " — " + levelNames[key] + " — كم سؤال؟";
+      const box = document.getElementById("count-buttons");
+      box.innerHTML = "";
+      for (let i = 0; i < countOptions.length; i++) {
+        const n = countOptions[i];
+        addButton(box, String(n), "small-option", function () {
+          chooseCount(n);
+        });
+      }
+      const note = document.getElementById("count-note");
+      if (category === "math") {
+        note.textContent = "أسئلة الرياضيات تتولد تلقائياً، فتقدر تختار أي عدد.";
+      } else {
+        note.textContent = "لكل مستوى 8 أسئلة جاهزة، وإذا اخترت عدد أكبر نكمّل من المستويات الثانية.";
+      }
+      const best = loadBest();
+      const bestText = document.getElementById("best");
+      if (best > 0) {
+        bestText.textContent = "أفضل نسبة لك هنا: " + best + "%";
+      } else {
+        bestText.textContent = "";
+      }
+      showScreen("count-screen");
+    }
+
+    function chooseCount(n) {
+      count = n;
+      startGame();
+    }
+
+    /* سير اللعبة */
+    function startGame() {
+      questions = buildQuestions();
+      current = 0;
+      score = 0;
+      showScreen("quiz-screen");
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const item = questions[current];
+      document.getElementById("progress").textContent = "السؤال " + (current + 1) + " من " + questions.length;
+      document.getElementById("question").textContent = item.q;
+      document.getElementById("result").textContent = "";
+      document.getElementById("next").style.display = "none";
+      document.getElementById("again-btn").style.display = "none";
+      document.getElementById("menu-btn").style.display = "none";
+      answered = false;
+
+      const box = document.getElementById("options");
+      box.innerHTML = "";
+      for (let i = 0; i < item.options.length; i++) {
+        addButton(box, item.options[i], "option", function () {
+          answer(i);
+        });
+      }
+      startTimer();
+    }
+
+    function answer(choice) {
+      if (answered) {
+        return;
+      }
+      answered = true;
+      stopTimer();
+      const item = questions[current];
+      const result = document.getElementById("result");
+
+      if (choice === item.correct) {
+        score = score + 1;
+        result.textContent = "✅ إجابة صحيحة!";
+        result.style.color = "green";
+        playCorrect();
+      } else if (choice === -1) {
+        result.textContent = "⏰ انتهى الوقت! الصحيحة: " + item.options[item.correct];
+        result.style.color = "red";
+        playWrong();
+      } else {
+        result.textContent = "❌ خاطئة، الصحيحة: " + item.options[item.correct];
+        result.style.color = "red";
+        playWrong();
+      }
+
+      const nextBtn = document.getElementById("next");
+      if (current === questions.length - 1) {
+        nextBtn.textContent = "شوف النتيجة";
+      } else {
+        nextBtn.textContent = "التالي";
+      }
+      nextBtn.style.display = "inline-block";
+    }
+
+    function nextQuestion() {
+      current = current + 1;
+      if (current < questions.length) {
+        showQuestion();
+      } else {
+        showFinal();
+      }
+    }
+
+    function showFinal() {
+      stopTimer();
+      document.getElementById("progress").textContent = "";
+      document.getElementById("timer").textContent = "";
+      document.getElementById("question").textContent = "انتهت اللعبة! 🎉";
+      document.getElementById("options").innerHTML = "";
+      document.getElementById("next").style.display = "none";
+
+      const percent = Math.round(score / questions.length * 100);
+      let text = "نتيجتك: " + score + " من " + questions.length + " (" + percent + "%)";
+      if (percent > loadBest()) {
+        saveBest(percent);
+        text = text + " 🏅 رقم قياسي جديد!";
+      }
+      const result = document.getElementById("result");
+      result.textContent = text;
+      result.style.color = "#e67e22";
+      document.getElementById("again-btn").style.display = "inline-block";
+      document.getElementById("menu-btn").style.display = "inline-block";
+    }
+
+    function backToMenu() {
+      stopTimer();
+      showScreen("menu-screen");
+    }
+
+    buildMenu();
+    showScreen("menu-screen");
+  </script>
+</body>
+</html>
